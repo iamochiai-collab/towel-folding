@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>きょうの もくひょう｜タオルたたみ</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
+<meta name="theme-color" content="#f6f8f3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="タオルたたみ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light;--ink:#173437;--teal:#006858;--line:#d3e0da;--paper:#f6f8f3;font-family:"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation;color:inherit}button:focus-visible,input:focus-visible{outline:4px solid #175cbb;outline-offset:4px}[hidden]{display:none!important}
+main{max-width:1320px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(14px,3vw,36px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(12px,3vh,28px)}
+h1{font-size:clamp(1.3rem,4vw,2.6rem);margin:0;line-height:1.3}h2{margin:0;font-size:clamp(1.2rem,3vw,1.8rem)}p{margin:.6rem 0 1rem}
+.quiet,.primary{border:1px solid var(--line);padding:10px 16px;min-height:44px;border-radius:12px;background:white;font-weight:700}.quiet{white-space:nowrap}.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:disabled{background:#e2e9e4;color:#435650;border-color:var(--line);cursor:default}
+#student{flex:1;display:flex;flex-direction:column}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,24px);flex:1}.card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(12px,3vh,32px);text-align:center;border:2px solid #99cfc1;border-radius:clamp(16px,3vw,32px);background:#daf3e9;padding:clamp(12px,3vw,36px);min-height:230px}.card.second{background:#fff0ce;border-color:#e4be6e}.choices button:active{transform:scale(.985)}.goal{white-space:pre-line;font-weight:800;font-size:clamp(1.1rem,4.3vw,3.7rem);line-height:1.35;overflow-wrap:anywhere}.illustration{display:block;width:min(100%,24rem);height:clamp(6rem,35dvh,23rem);object-fit:contain;border-radius:16px}.large .illustration{width:min(100%,32rem);height:clamp(7rem,42dvh,28rem)}.large .goal{font-size:clamp(1.6rem,6.5vw,5.5rem)}.large{flex:1;animation:pop .24s ease-out both}@keyframes pop{from{transform:scale(.93);opacity:.55}to{transform:scale(1);opacity:1}}
+#settings{max-width:1000px;width:100%;margin:auto}.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.option{display:flex;align-items:center;gap:9px;border:2px solid var(--line);border-radius:14px;background:white;padding:11px;min-height:64px;cursor:pointer;font-weight:700}.option:has(:checked){border-color:var(--teal);background:#daf3e9}.option input{width:20px;height:20px;flex:none;accent-color:var(--teal)}.option .illustration{width:3.5rem;height:3rem;flex:none;border-radius:6px}.option:has(input:disabled){opacity:.65}.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;position:sticky;bottom:0;background:var(--paper)}#count{font-weight:700}@media(max-width:760px){.options{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.options{grid-template-columns:1fr}}@media(max-height:520px) and (orientation:landscape){.card{min-height:0}.illustration{height:34dvh}.large .illustration{height:40dvh}.goal{font-size:clamp(1.25rem,7vh,2.7rem)}.large .goal{font-size:clamp(1.6rem,10vh,3.6rem)}}@media(prefers-reduced-motion:reduce){.large{animation:none}}
+main {
+  --pad: clamp(14px, 3vw, 36px);
+  padding-top: calc(var(--pad) + env(safe-area-inset-top, 0px));
+  padding-bottom: max(var(--pad), env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--pad), env(safe-area-inset-left, 0px)) max(var(--pad), env(safe-area-inset-right, 0px));
+}
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  main { max-width: none; }
+}
+@media (orientation: landscape) and (min-height: 521px) {
+  .goal { font-size: min(3.7vw, 5.2dvh, 3.7rem); }
+  .large .goal { font-size: min(6.2vw, 7dvh, 5.5rem); }
+}
+header { flex-wrap: wrap; }
+header h1, header h2 { margin-right: auto; }
+main:has(#settings:not([hidden])) #guideButton { display: none; }
+#guide {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: max(16px, env(safe-area-inset-top)) 3vw max(16px, env(safe-area-inset-bottom));
+}
+#guide[open], #detail { display: flex; flex-direction: column; }
+body:has(#guide[open]) { overflow: hidden; }
+#steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5vmin;
+  flex: 1;
+  align-content: center;
+}
+.step {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1vmin;
+  align-items: center;
+  text-align: left;
+  padding: 1.3vmin;
+  background: white;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  font-weight: 700;
+  font-size: clamp(1rem, 2.6vmin, 2rem);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+.step:nth-child(4) { grid-column: 2 / span 2; }
+.step img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 26dvh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.step b {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--teal);
+  color: white;
+}
+#detail { flex: 1; align-items: center; justify-content: center; gap: 2vmin; }
+#stepPicture { width: 100%; height: 55dvh; object-fit: contain; }
+#stepLabel { font-size: clamp(1.3rem, 4vmin, 3rem); text-align: center; }
+.stepControls { display: flex; gap: 3vw; }
+.stepControls button { min-width: 25vw; font-size: 1.25rem; }
+#previous:disabled { opacity: 0.4; }
+@media (orientation: portrait) {
+  #steps { display: flex; flex-direction: column; }
+  .step { grid-template-columns: auto 1fr 2fr; }
+  .step img { grid-column: 2; grid-row: 1; height: 13dvh; }
+  .step b { grid-column: 1; grid-row: 1; }
+}
+#movie {
+  width: 100%;
+  height: 0;
+  flex: 1 1 auto;
+  min-height: 45dvh;
+  background: #142e30;
+  border-radius: 14px;
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="heading" tabindex="-1">もくひょうを えらぼう</h1>
+<button class="primary" id="guideButton">たたみかた</button>
+<button class="quiet" id="settingsButton">先生の設定</button><button class="quiet" id="backButton" hidden>えらびなおす</button></header>
+<section id="student" aria-labelledby="heading"><div id="choices" class="choices"></div><div id="chosen" class="card large" hidden></div></section>
+<section id="settings" hidden aria-labelledby="heading">
+<p>今日、生徒に見せる目標を2つ選んでください。</p>
+<div class="options" id="options"></div>
+<div class="actions"><span id="count" role="status"></span><button id="cancel" class="quiet">もどる</button><button id="start" class="primary">この2つで はじめる</button></div>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <header>
+    <h2 id="guideTitle">タオルの たたみかた</h2>
+    <button class="primary" id="playGuide">どうがを みる</button>
+    <button class="quiet" id="overview" hidden>ぜんぶ みる</button>
+    <button class="quiet" id="closeGuide" autofocus>とじる</button>
+  </header>
+  <video id="movie" aria-label="タオルの たたみかた" controls playsinline preload="none" src="towel.mp4?v=2" hidden></video>
+  <div id="steps"></div>
+  <section id="detail" hidden>
+    <img id="stepPicture" alt="">
+    <h2 id="stepLabel" aria-live="polite"></h2>
+    <div class="stepControls">
+      <button class="quiet" id="previous">まえへ</button>
+      <button class="primary" id="next">つぎへ</button>
+    </div>
+  </section>
+</dialog>
+<script>
+const goals = [
+  '「できました」と\nほうこくする',
+  '「かくにん おねがいします」と\nいう',
+  'あいての めを みて\nほうこくする',
+  'おりめを\nしっかり つける',
+  'タオルの かどを\nあわせる',
+  'みつおりが ずれていないか\nたしかめる',
+  '４つ できたら\nほうこくする',
+  'てを あらう',
+  'つくえの うえが きれいか\nたしかめる',
+  'じかんいっぱい\nしゅうちゅうして とりくむ',
+];
+const byId = id => document.getElementById(id);
+const [heading, settingsButton, backButton, student, choices, chosen, settings, options, count, start, cancel] =
+  ['heading','settingsButton','backButton','student','choices','chosen','settings','options','count','start','cancel'].map(byId);
+const instructions = [
+  'タオルを よこに\nひろげる',
+  'みぎから ひだりへ\nはんぶんに おる',
+  'したから うえへ\nはんぶんに おる',
+  'ひだりの はしを\nうちがわに おる',
+  'みぎから かさねて\nずれを たしかめる'
+];
+const guide = byId('guide');
+const steps = byId('steps');
+const detail = byId('detail');
+const overview = byId('overview');
+const movie = byId('movie');
+const playGuide = byId('playGuide');
+function hideMovie() {
+  movie.pause();
+  movie.hidden = true;
+  playGuide.hidden = false;
+}
+playGuide.onclick = () => {
+  steps.hidden = detail.hidden = playGuide.hidden = true;
+  movie.hidden = overview.hidden = false;
+  movie.currentTime = 0;
+  movie.play().catch(() => movie.focus());
+};
+guide.addEventListener('close', hideMovie);
+let currentStep = 0;
+function showStep(index) {
+  currentStep = index;
+  steps.hidden = true;
+  detail.hidden = overview.hidden = false;
+  byId('stepPicture').src = steps.children[index].querySelector('img').src;
+  byId('stepLabel').textContent = (index + 1) + '　' + instructions[index].replace('\n', ' ');
+  byId('previous').disabled = index === 0;
+  byId('next').textContent = index === instructions.length - 1 ? 'とじる' : 'つぎへ';
+}
+instructions.forEach((label, index) => {
+  const button = document.createElement('button');
+  button.className = 'step';
+  const picture = document.createElement('img');
+  picture.src = index === 4 ? 'goal-6.webp' : 'step-' + (index + 1) + '.webp';
+  picture.alt = '';
+  const number = document.createElement('b');
+  number.textContent = index + 1;
+  button.append(picture, number, label);
+  button.onclick = () => {
+    showStep(index);
+    byId('next').focus();
+  };
+  steps.append(button);
+});
+byId('guideButton').onclick = () => {
+  detail.hidden = overview.hidden = true;
+  steps.hidden = false;
+  guide.showModal();
+};
+overview.onclick = () => {
+  hideMovie();
+  detail.hidden = overview.hidden = true;
+  steps.hidden = false;
+  steps.children[currentStep].focus();
+};
+byId('previous').onclick = () => showStep(currentStep - 1);
+byId('next').onclick = () => {
+  if (currentStep === instructions.length - 1) guide.close();
+  else showStep(currentStep + 1);
+};
+byId('closeGuide').onclick = () => guide.close();
+const storageKey = 'kamiori-goals-v1';
+let pair = [0, 4];
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (Array.isArray(saved) && saved.length === 2 && new Set(saved).size === 2 &&
+      saved.every(index => Number.isInteger(index) && index >= 0 && index < goals.length)) {
+    pair = saved;
+  }
+} catch {}
+let draft = [];
+function illustration(index) {
+  return '<img class="illustration" src="goal-' + (index + 1) +
+    '.webp" alt="" draggable="false">';
+}
+function goalContent(index) {
+  return illustration(index) + '<span class="goal">' + goals[index] + '</span>';
+}
+function showChoices(focus = true) {
+  heading.textContent = 'もくひょうを えらぼう';
+  settings.hidden = backButton.hidden = chosen.hidden = true;
+  settingsButton.hidden = student.hidden = choices.hidden = false;
+  choices.replaceChildren(...pair.map((index, position) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = position === 0 ? 'card' : 'card second';
+    button.innerHTML = goalContent(index);
+    button.addEventListener('click', () => showGoal(index, position));
+    return button;
+  }));
+  if (focus) heading.focus();
+}
+function showGoal(index, position) {
+  heading.textContent = 'きょうの もくひょう';
+  settingsButton.hidden = choices.hidden = true;
+  chosen.classList.toggle('second', position === 1);
+  chosen.innerHTML = goalContent(index);
+  backButton.hidden = chosen.hidden = false;
+  heading.focus();
+}
+function updateOptions() {
+  for (const [index, input] of checkboxes.entries()) {
+    input.checked = draft.includes(index);
+    input.disabled = draft.length === 2 && !input.checked;
+  }
+  count.textContent = draft.length + ' / 2 つ 選択中';
+  start.disabled = draft.length !== 2;
+}
+const checkboxes = goals.map((label, index) => {
+  const option = document.createElement('label');
+  option.className = 'option';
+  option.innerHTML = '<input type="checkbox">' + illustration(index) +
+    '<span>' + label.replace('\n', '') + '</span>';
+  const input = option.querySelector('input');
+  input.addEventListener('change', () => {
+    draft = input.checked ? [...draft, index] : draft.filter(item => item !== index);
+    updateOptions();
+  });
+  options.append(option);
+  return input;
+});
+settingsButton.addEventListener('click', () => {
+  draft = [...pair];
+  heading.textContent = '先生の設定';
+  student.hidden = settingsButton.hidden = true;
+  settings.hidden = false;
+  updateOptions();
+  heading.focus();
+});
+start.addEventListener('click', () => {
+  if (draft.length !== 2) return;
+  pair = [...draft];
+  try { localStorage.setItem(storageKey, JSON.stringify(pair)); } catch {}
+  showChoices();
+});
+cancel.addEventListener('click', () => showChoices());
+backButton.addEventListener('click', () => showChoices());
+showChoices(false);
+</script>
+</body>
+</html>
